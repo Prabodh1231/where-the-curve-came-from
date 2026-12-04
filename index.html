@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Power, Policy &amp; People</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f5f4ef;
+      --surface: #fffefa;
+      --ink: #202a32;
+      --muted: #647078;
+      --line: #d8ded9;
+      --accent: #087f70;
+      --accent-soft: #d9eee8;
+      --policy: #d98344;
+      --grid: #e5e8e3;
+      --shadow: 0 12px 35px rgb(22 39 36 / 8%);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --page: #151a1d;
+        --surface: #20272a;
+        --ink: #edf2ef;
+        --muted: #a7b3b0;
+        --line: #394447;
+        --accent: #62cbb5;
+        --accent-soft: #23463f;
+        --policy: #f0ad68;
+        --grid: #354044;
+        --shadow: 0 12px 35px rgb(0 0 0 / 22%);
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #151a1d;
+      --surface: #20272a;
+      --ink: #edf2ef;
+      --muted: #a7b3b0;
+      --line: #394447;
+      --accent: #62cbb5;
+      --accent-soft: #23463f;
+      --policy: #f0ad68;
+      --grid: #354044;
+      --shadow: 0 12px 35px rgb(0 0 0 / 22%);
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, select { font: inherit; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+    header { padding: 38px 0 28px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .eyebrow {
+      color: var(--accent);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 7px 0 8px; font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.055em; line-height: 1.05; }
+    .intro { max-width: 650px; margin: 0; color: var(--muted); }
+    .mission {
+      margin-top: 20px; padding: 18px 20px; border: 1px solid var(--line);
+      border-left: 4px solid var(--accent); border-radius: 14px; background: var(--surface);
+    }
+    .mission h2 { margin: 0; font-size: 1.05rem; }
+    .mission p { max-width: 850px; margin: 6px 0 0; color: var(--muted); font-size: .9rem; }
+    .mission-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .mission-step { padding: 9px 11px; border-radius: 9px; background: var(--accent-soft); font-size: .78rem; font-weight: 750; }
+    .controls {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+      margin-top: 25px; padding: 14px; border: 1px solid var(--line);
+      border-radius: 16px; background: var(--surface);
+    }
+    .controls label { font-size: .88rem; font-weight: 700; }
+    select, .button {
+      min-height: 42px; border: 1px solid var(--line); border-radius: 10px;
+      background: var(--surface); color: var(--ink); padding: 8px 12px;
+    }
+    select { flex: 1 1 300px; }
+    .button { cursor: pointer; font-weight: 700; }
+    .button:hover { border-color: var(--accent); }
+    .button:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 3px solid var(--accent); outline-offset: 3px;
+    }
+    .theme-button { min-width: 42px; padding-inline: 10px; }
+    .upload-label { display: inline-flex; align-items: center; }
+    #csv-file { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+    .status { flex-basis: 100%; min-height: 1.3em; margin: 0; color: var(--muted); font-size: .82rem; }
+    .status.error { color: #c33c37; }
+    main { padding: 8px 0 52px; }
+    .story-layout {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, .92fr);
+      align-items: start; gap: clamp(24px, 5vw, 70px);
+    }
+    .chart-panel {
+      position: sticky; top: 24px; min-height: min(78vh, 720px); padding: 24px 24px 20px;
+      display: flex; flex-direction: column; justify-content: center;
+      border: 1px solid var(--line); border-radius: 20px; background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .chart-heading { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+    .chart-heading h2 { margin: 0; font-size: 1.05rem; line-height: 1.3; }
+    .chart-heading p { margin: 4px 0 0; color: var(--muted); font-size: .82rem; }
+    .chart-now { color: var(--accent); font-size: .78rem; font-weight: 800; white-space: nowrap; }
+    svg { display: block; width: 100%; height: auto; margin-top: 24px; overflow: visible; }
+    svg text { fill: var(--muted); font: 12px ui-sans-serif, system-ui, sans-serif; }
+    svg text.current-value { fill: var(--accent); font-weight: 800; }
+    .chart-pulse { transform-box: fill-box; transform-origin: center; animation: chart-pulse 1.8s ease-out infinite; }
+    @keyframes chart-pulse { 50% { opacity: .25; transform: scale(1.7); } }
+    .chart-caption { margin: 8px 0 0; color: var(--muted); font-size: .77rem; }
+    .cards { display: grid; gap: 24px; }
+    .story-card {
+      display: flex; min-height: 285px; flex-direction: column; justify-content: center;
+      padding: clamp(24px, 4vw, 38px); border: 1px solid var(--line);
+      border-radius: 20px; background: var(--surface); box-shadow: var(--shadow);
+      opacity: .63; transform: translateY(10px); transition: opacity .35s ease, transform .35s ease;
+    }
+    .story-card.is-active { opacity: 1; transform: translateY(0); }
+    .card-label { margin: 0 0 12px; color: var(--accent); font-size: .73rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .story-card h2 { margin: 0; font-size: clamp(1.45rem, 2.3vw, 2rem); letter-spacing: -.035em; line-height: 1.25; }
+    .story-card p { margin: 14px 0 0; color: var(--muted); }
+    footer { padding: 26px 0 38px; border-top: 1px solid var(--line); color: var(--muted); font-size: .84rem; }
+    footer p { margin: 5px 0; }
+    a { color: var(--accent); }
+    .source-title { color: var(--ink); font-weight: 700; }
+    .context-label { margin-top: 16px; }
+    .source-ref { margin-top: 18px !important; font-size: .8rem; }
+    .source-ref a { font-weight: 750; }
+    .choices { margin-top: 22px; padding: 0; border: 0; }
+    .choices legend { margin-bottom: 10px; font-size: .9rem; font-weight: 750; }
+    .choice-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .choice {
+      padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px;
+      background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; font-size: .82rem;
+    }
+    .choice[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+    .choice:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .choice-response { min-height: 1.5em; margin-top: 12px !important; color: var(--accent) !important; font-weight: 700; }
+    .context-builder { flex-basis: 100%; padding-top: 12px; border-top: 1px solid var(--line); }
+    .context-builder summary { cursor: pointer; font-size: .9rem; font-weight: 750; }
+    .builder-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .builder-content label { display: grid; gap: 5px; font-size: .8rem; font-weight: 700; }
+    .builder-content input, .builder-content textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: 9px;
+      background: var(--surface); color: var(--ink); font: inherit; font-size: .83rem; padding: 9px 10px;
+    }
+    .builder-content textarea { min-height: 80px; resize: vertical; }
+    .builder-help { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: .78rem; }
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 28px, 600px); }
+      header { padding-top: 25px; }
+      .story-layout { grid-template-columns: 1fr; gap: 18px; }
+      .chart-panel { z-index: 3; top: 0; min-height: 0; border-radius: 0 0 16px 16px; margin-inline: -14px; padding: 12px 16px 10px; }
+      .chart-panel svg { max-height: 205px; margin-top: 7px; }
+      .chart-caption { display: none; }
+      .cards { gap: 15px; }
+      .story-card { min-height: 250px; scroll-margin-top: 285px; }
+      .builder-content { grid-template-columns: 1fr; }
+      .mission-steps { grid-template-columns: 1fr; gap: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <div class="topline">
+      <div>
+        <div class="eyebrow">Prototype · policy · people · energy</div>
+        <h1>Where the curve came from</h1>
+      </div>
+      <button class="button theme-button" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle color theme">◐</button>
+    </div>
+    <p class="intro">A rising line is an outcome, not the whole story. Explore the same measure—renewable electricity generation—in India, the United States and the EU-27, then follow policy choices, public participation and costs the graph leaves out.</p>
+    <section class="mission" aria-labelledby="mission-title">
+      <h2 id="mission-title">What this prototype is for</h2>
+      <p>Start with a public measure, travel through the decisions and people that shaped it, then examine who carried the costs and what the data still cannot answer. Sources support the story; a policy appearing beside a trend is not proof of cause. The final prompt lets you state which trade-off you would prioritize.</p>
+      <div class="mission-steps" aria-label="Story journey">
+        <div class="mission-step">01 · Measure the change</div>
+        <div class="mission-step">02 · Trace policy and participation</div>
+        <div class="mission-step">03 · Weigh costs and choices</div>
+      </div>
+    </section>
+    <div class="controls">
+      <label for="dataset-select">Choose a story</label>
+      <select id="dataset-select" aria-label="Choose a dataset"></select>
+      <label class="button upload-label" for="csv-file">Upload CSV</label>
+      <input id="csv-file" type="file" accept=".csv,text/csv">
+      <p class="status" id="status" aria-live="polite"></p>
+      <details class="context-builder">
+        <summary>Build a sourced story from your CSV (optional)</summary>
+        <div class="builder-content">
+          <p class="builder-help">CSV needs <code>year,value</code>. Add public evidence below; policy notes use one line each: <code>year | decision | what changed | source URL</code>. The app will not infer policy impact from the curve.</p>
+          <label>Region or place
+            <input id="upload-region" type="text" placeholder="e.g. State, country, or community">
+          </label>
+          <label>What does the value measure?
+            <input id="upload-metric" type="text" placeholder="e.g. share of electricity generation">
+          </label>
+          <label>Data source name
+            <input id="upload-source-name" type="text" placeholder="e.g. National statistics office">
+          </label>
+          <label>Public data source URL
+            <input id="upload-source-url" type="url" placeholder="https://...">
+          </label>
+          <label>Policy timeline
+            <textarea id="upload-policy" placeholder="2018 | Policy decision | What changed and who it targeted | https://..."></textarea>
+          </label>
+          <label>Public participation
+            <textarea id="upload-public" placeholder="Which people acted, benefited, or were consulted? Use evidence."></textarea>
+          </label>
+          <label>Participation source URL
+            <input id="upload-public-url" type="url" placeholder="https://...">
+          </label>
+          <label>Costs and trade-offs
+            <textarea id="upload-tradeoff" placeholder="Who paid, what changed locally, and what remains uncertain?"></textarea>
+          </label>
+          <label>Trade-off source URL
+            <input id="upload-tradeoff-url" type="url" placeholder="https://...">
+          </label>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="story-layout">
+      <section class="chart-panel" aria-label="Data chart">
+        <div class="chart-heading">
+          <div>
+            <h2 id="chart-title"></h2>
+            <p id="chart-unit"></p>
+          </div>
+          <span class="chart-now" id="chart-now"></span>
+        </div>
+        <svg id="chart" viewBox="0 0 760 400" role="img" aria-labelledby="chart-title chart-desc">
+          <desc id="chart-desc">A line chart showing the selected data over time.</desc>
+        </svg>
+        <p class="chart-caption">Scroll to travel through the series. Gold marks policy decisions; movement between annual points is visual interpolation, not extra data.</p>
+      </section>
+      <section class="cards" id="story" aria-label="Data story"></section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p class="source-title" id="source-name"></p>
+      <p><a id="source-link" href="#" target="_blank" rel="noopener noreferrer"></a></p>
+      <p id="source-note">Some displayed values are approximate and are identified in the selected dataset. Check the linked source for official figures and definitions.</p>
+      <p class="source-title context-label">Policy and participation sources</p>
+      <p><a id="context-link" href="#" target="_blank" rel="noopener noreferrer"></a></p>
+      <p>Data are shown as supplied; units and year conventions may differ by source.</p>
+    </div>
+  </footer>
+
+  <script id="dataset-data" type="application/json">
+  {
+    "india": {
+      "title": "India · renewable electricity",
+      "region": "India",
+      "metric": "renewable share of electricity generation",
+      "shortUnit": "%",
+      "unit": "Share of electricity generation (%) · includes hydropower",
+      "source": "Our World in Data, using Ember's annual electricity data",
+      "url": "https://ourworldindata.org/grapher/electricity-mix?tab=chart&time=2010..2024&country=IND&frequency=annual&metric=share_of_generation&source=renewables",
+      "sourceNote": "Percentage of electricity generated from renewable sources. This is generation, not installed capacity; the series includes hydropower. India’s 2022 capacity ambition is a different measure. Values are displayed rounded to two decimals.",
+      "policy": [
+        {"year": 2010, "title": "National Solar Mission begins", "detail": "India created a national framework to expand solar power through targets, tenders and public support.", "source": "MNRE — National Solar Mission", "url": "https://mnre.gov.in/en/national-solar-mission/"},
+        {"year": 2015, "title": "India raises its renewable capacity ambition", "detail": "The government set a 175 GW renewable-capacity target for 2022, including 100 GW of solar. These were capacity goals, not the generation-share measure shown here.", "source": "MNRE — Renewable energy progress", "url": "https://mnre.gov.in/en/physical-progress/"},
+        {"year": 2019, "title": "Farmers enter the energy story", "detail": "PM-KUSUM supports solar pumps and decentralized solar projects, giving participating farmers a route to produce power as well as use it.", "source": "MNRE — PM-KUSUM", "url": "https://pmkusum.mnre.gov.in/landing-about.html"},
+        {"year": 2024, "title": "Rooftop solar becomes a household route", "detail": "PM Surya Ghar offers a route for households to install rooftop solar with public support.", "source": "MNRE — PM Surya Ghar portal", "url": "https://pmsuryaghar.gov.in/"}
+      ],
+      "publicRole": {
+        "title": "Farmers and households can take part",
+        "detail": "Solar pumps and rooftop schemes make some citizens producers, not only electricity customers. Participation is not universal, and this national series does not count participating farms or homes.",
+        "source": "MNRE — PM-KUSUM and PM Surya Ghar",
+        "url": "https://pmkusum.mnre.gov.in/landing-about.html"
+      },
+      "tradeoff": {
+        "title": "Who carries the cost of the transition?",
+        "detail": "Public subsidies and grid upgrades have public costs; project siting can also change land use and livelihoods. This national line cannot tell us who paid, who benefited, or whose land and livelihood changed.",
+        "source": "MNRE — Renewable energy programmes",
+        "url": "https://mnre.gov.in/en/physical-progress/"
+      },
+      "evidenceLimit": "Policy dates beside a rising share are context, not proof that a policy caused the change. Hydropower, weather, electricity demand, fuel prices, technology costs and grid access also affect annual generation.",
+      "decision": "If the next phase needs public support, how should it balance affordable power, reliable supply, local consent, land and benefits for communities hosting projects?",
+      "series": [{
+        "name": "India",
+        "values": [
+          {"year": 2010, "value": 15.1144285}, {"year": 2011, "value": 16.65569},
+          {"year": 2012, "value": 14.8683405}, {"year": 2013, "value": 16.034454},
+          {"year": 2014, "value": 15.770489}, {"year": 2015, "value": 14.625045},
+          {"year": 2016, "value": 14.438}, {"year": 2017, "value": 15.451419},
+          {"year": 2018, "value": 16.293703}, {"year": 2019, "value": 17.61671},
+          {"year": 2020, "value": 19.006927}, {"year": 2021, "value": 18.791103},
+          {"year": 2022, "value": 20.189959}, {"year": 2023, "value": 19.286749},
+          {"year": 2024, "value": 19.80781}
+        ]
+      }]
+    },
+    "usa": {
+      "title": "United States · renewable electricity",
+      "region": "United States",
+      "metric": "renewable share of electricity generation",
+      "shortUnit": "%",
+      "unit": "Share of electricity generation (%) · includes hydropower",
+      "source": "Our World in Data, using Ember's annual electricity data",
+      "url": "https://ourworldindata.org/grapher/electricity-mix?tab=chart&time=2010..2024&country=USA&frequency=annual&metric=share_of_generation&source=renewables",
+      "sourceNote": "Percentage of electricity generated from renewable sources. This is generation, not installed capacity; the series includes hydropower. Values are displayed rounded to two decimals.",
+      "policy": [
+        {"year": 2008, "title": "Federal clean-energy tax incentives are extended", "detail": "Federal policy supports investment in renewable power before this chart begins; the time series therefore starts after earlier policy choices.", "source": "U.S. Congress — Energy Improvement and Extension Act of 2008", "url": "https://www.congress.gov/110/plaws/publ343/PLAW-110publ343.pdf"},
+        {"year": 2022, "title": "Inflation Reduction Act expands household support", "detail": "The Residential Clean Energy Credit covered 30% of eligible home clean-energy costs for qualifying installations through 2025.", "source": "IRS — Residential Clean Energy Credit", "url": "https://www.irs.gov/credits-deductions/residential-clean-energy-credit"},
+        {"year": 2025, "title": "The residential credit reaches a policy cutoff", "detail": "The IRS says the credit is unavailable for property placed in service after December 31, 2025. This change is after the latest year in the chart.", "source": "IRS — Residential Clean Energy Credit", "url": "https://www.irs.gov/credits-deductions/residential-clean-energy-credit"}
+      ],
+      "publicRole": {
+        "title": "Households can invest; taxpayers help fund the incentive",
+        "detail": "The federal credit rewards eligible households that install clean-energy property. The IRS describes it as nonrefundable, with unused credit generally carried forward—so the policy's route to participation depends on access to installation and tax rules.",
+        "source": "IRS — Residential Clean Energy Credit",
+        "url": "https://www.irs.gov/credits-deductions/residential-clean-energy-credit"
+      },
+      "tradeoff": {
+        "title": "A subsidy has a public price and an access question",
+        "detail": "A tax credit lowers eligible household costs by reducing tax owed, shifting part of the cost to public revenue. The series cannot show how the benefit was distributed, what it cost the public, or who could not participate.",
+        "source": "IRS — Residential Clean Energy Credit",
+        "url": "https://www.irs.gov/credits-deductions/residential-clean-energy-credit"
+      },
+      "evidenceLimit": "The chart ends in 2024, so it cannot show the 2025 change to the residential tax credit. A national generation share also cannot isolate the effect of federal incentives from state policy, hydropower, demand, fuel prices or technology costs.",
+      "decision": "Should the next public dollar make household participation easier, build transmission and storage, or support workers and places affected by the shift?",
+      "series": [{
+        "name": "United States",
+        "values": [
+          {"year": 2010, "value": 10.3180895}, {"year": 2011, "value": 12.466524},
+          {"year": 2012, "value": 12.184118}, {"year": 2013, "value": 12.831115},
+          {"year": 2014, "value": 13.35031}, {"year": 2015, "value": 13.626135},
+          {"year": 2016, "value": 15.288093}, {"year": 2017, "value": 17.451527},
+          {"year": 2018, "value": 17.44999}, {"year": 2019, "value": 18.294624},
+          {"year": 2020, "value": 20.315693}, {"year": 2021, "value": 20.74287},
+          {"year": 2022, "value": 22.350468}, {"year": 2023, "value": 22.6789},
+          {"year": 2024, "value": 24.063429}
+        ]
+      }]
+    },
+    "europe": {
+      "title": "European Union · renewable electricity",
+      "region": "European Union (27 countries)",
+      "metric": "renewable share of electricity generation",
+      "shortUnit": "%",
+      "unit": "Share of electricity generation (%) · includes hydropower",
+      "source": "Our World in Data, using Ember's annual electricity data",
+      "url": "https://ourworldindata.org/grapher/electricity-mix?tab=chart&time=2010..2024&country=OWID_EU27&frequency=annual&metric=share_of_generation&source=renewables",
+      "sourceNote": "The EU-27 aggregate is used for a defined geographic comparison. It is not all of geographic Europe. The electricity share differs from EU renewable-energy targets for total energy consumption. Values are displayed rounded to two decimals.",
+      "policy": [
+        {"year": 2009, "title": "The first Renewable Energy Directive sets a shared course", "detail": "The directive set a 20% renewable-energy target for total EU energy consumption by 2020. That denominator is broader than electricity generation in this chart.", "source": "European Commission — Renewable Energy Directive targets", "url": "https://energy.ec.europa.eu/topics/renewable-energy/renewable-energy-directive-targets-and-rules/renewable-energy-targets_en"},
+        {"year": 2018, "title": "The 2030 target is raised", "detail": "The revised directive set a binding 32% target for renewables in total energy consumption by 2030, not a 32% electricity-generation target.", "source": "European Commission — Renewable Energy Directive targets", "url": "https://energy.ec.europa.eu/topics/renewable-energy/renewable-energy-directive-targets-and-rules/renewable-energy-targets_en"},
+        {"year": 2023, "title": "A stronger target and faster permitting", "detail": "The revised directive raised the binding 2030 target to at least 42.5% of total energy consumption, with a 45% ambition, and addressed permitting bottlenecks.", "source": "European Commission — Renewable Energy Directive", "url": "https://energy.ec.europa.eu/topics/renewable-energy/renewable-energy-directive-rules-and-financing/renewable-energy-directive_en"}
+      ],
+      "publicRole": {
+        "title": "Energy communities let citizens act together",
+        "detail": "EU law enables local groups to invest collectively in renewable energy. This is a route for citizens, cooperatives and municipalities to shape projects—not evidence that participation is equally available everywhere.",
+        "source": "European Commission — Energy communities",
+        "url": "https://energy.ec.europa.eu/topics/markets-and-consumers/energy-consumers-and-prosumers/energy-communities_en"
+      },
+      "tradeoff": {
+        "title": "Faster projects still need local legitimacy",
+        "detail": "The Commission identifies permitting as a bottleneck. Faster approvals can accelerate deployment, while land, biodiversity, grid expansion and meaningful local participation remain decisions with place-specific costs.",
+        "source": "European Commission — Renewable Energy Directive",
+        "url": "https://energy.ec.europa.eu/topics/renewable-energy/renewable-energy-directive-rules-and-financing/renewable-energy-directive_en"
+      },
+      "evidenceLimit": "This EU-27 average hides large differences between member states. The electricity-generation series cannot be directly compared with EU targets expressed as a share of all energy consumption, nor can it show who paid or benefited.",
+      "decision": "How can Europe build the grid and generation it needs while sharing benefits, protecting nature and giving communities a meaningful say?",
+      "series": [{
+        "name": "European Union (27)",
+        "values": [
+          {"year": 2010, "value": 22.160622}, {"year": 2011, "value": 22.207668},
+          {"year": 2012, "value": 25.103497}, {"year": 2013, "value": 27.981512},
+          {"year": 2014, "value": 29.64542}, {"year": 2015, "value": 29.819847},
+          {"year": 2016, "value": 30.134882}, {"year": 2017, "value": 29.908518},
+          {"year": 2018, "value": 32.363457}, {"year": 2019, "value": 34.052532},
+          {"year": 2020, "value": 38.494564}, {"year": 2021, "value": 37.455086},
+          {"year": 2022, "value": 38.88331}, {"year": 2023, "value": 45.240204},
+          {"year": 2024, "value": 48.012592}
+        ]
+      }]
+    }
+  }
+  </script>
+  <script>
+    const datasets = JSON.parse(document.querySelector("#dataset-data").textContent);
+
+    const select = document.querySelector("#dataset-select");
+    const status = document.querySelector("#status");
+    const story = document.querySelector("#story");
+    const chart = document.querySelector("#chart");
+    let activeDataset = null;
+    let uploadedDataset = null;
+    let observer;
+    let scrollFrame = 0;
+    const svgNS = "http://www.w3.org/2000/svg";
+
+    function number(value, digits = 2) {
+      return new Intl.NumberFormat(undefined, { maximumFractionDigits: digits }).format(value);
+    }
+
+    function getInsights(dataset) {
+      const points = [...dataset.series[0].values].sort((a, b) => a.year - b.year);
+      const start = points[0];
+      const end = points[points.length - 1];
+      let biggestIncrease = null, steepestFall = null;
+      for (let i = 1; i < points.length; i++) {
+        const change = points[i].value - points[i - 1].value;
+        const move = { from: points[i - 1], to: points[i], change };
+        if (change > 0 && (!biggestIncrease || change > biggestIncrease.change)) biggestIncrease = move;
+        if (change < 0 && (!steepestFall || change < steepestFall.change)) steepestFall = move;
+      }
+      const biggest = biggestIncrease || steepestFall;
+      let crossover = null;
+      if (dataset.series.length > 1) {
+        const [first, second] = dataset.series;
+        const secondByYear = new Map(second.values.map(point => [point.year, point.value]));
+        const shared = first.values.filter(point => secondByYear.has(point.year))
+          .map(point => ({ year: point.year, difference: point.value - secondByYear.get(point.year) }))
+          .sort((a, b) => a.year - b.year);
+        for (let i = 0; i < shared.length; i++) {
+          const point = shared[i];
+          if (point.difference === 0) {
+            crossover = { year: point.year, names: [first.name, second.name] };
+            break;
+          }
+          const next = shared[i + 1];
+          if (next && point.difference * next.difference < 0) {
+            const fraction = Math.abs(point.difference) / (Math.abs(point.difference) + Math.abs(next.difference));
+            crossover = { year: number(point.year + (next.year - point.year) * fraction, 2), names: [first.name, second.name] };
+            break;
+          }
+        }
+      }
+      const multiple = start.value !== 0 ? end.value / start.value : null;
+      const cagr = start.value > 0 && end.value > 0 && end.year > start.year
+        ? (Math.pow(end.value / start.value, 1 / (end.year - start.year)) - 1) * 100
+        : null;
+      return { points, start, end, multiple, cagr, biggest, crossover };
+    }
+
+    function makeCard(label, title, detail, year, reference) {
+      const article = document.createElement("article");
+      article.className = "story-card";
+      article.dataset.year = year;
+      const eyebrow = document.createElement("p");
+      eyebrow.className = "card-label";
+      eyebrow.textContent = label;
+      const heading = document.createElement("h2");
+      heading.textContent = title;
+      const paragraph = document.createElement("p");
+      paragraph.textContent = detail;
+      article.append(eyebrow, heading, paragraph);
+      if (reference) {
+        const source = document.createElement("p");
+        source.className = "source-ref";
+        if (reference.url) {
+          const link = document.createElement("a");
+          link.href = reference.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = `Read source: ${reference.source}`;
+          source.append(link);
+        } else {
+          source.textContent = reference.source || "No source linked; treat this context as unverified.";
+        }
+        article.append(source);
+      }
+      return article;
+    }
+
+    function makeReflectionCard(dataset, year) {
+      const card = makeCard("Your turn", "A choice for the next chapter", dataset.decision, year);
+      const fieldset = document.createElement("fieldset");
+      fieldset.className = "choices";
+      const legend = document.createElement("legend");
+      legend.textContent = "Which public priority would you put first?";
+      const list = document.createElement("div");
+      list.className = "choice-list";
+      const response = document.createElement("p");
+      response.className = "choice-response";
+      response.setAttribute("aria-live", "polite");
+      ["Affordable bills", "Reliable power and grid", "Local voice and land", "Fair support for workers"].forEach(choice => {
+        const button = document.createElement("button");
+        button.className = "choice";
+        button.type = "button";
+        button.setAttribute("aria-pressed", "false");
+        button.textContent = choice;
+        button.addEventListener("click", () => {
+          list.querySelectorAll(".choice").forEach(option => option.setAttribute("aria-pressed", String(option === button)));
+          response.textContent = `You put “${choice}” first. This is a reflection, not a forecast—the data do not score policy choices.`;
+        });
+        list.append(button);
+      });
+      fieldset.append(legend, list);
+      card.append(fieldset, response);
+      return card;
+    }
+
+    function buildStory(dataset) {
+      const data = getInsights(dataset);
+      const { start, end, biggest, multiple, cagr, crossover } = data;
+      const formatValue = value => `${number(value)}${dataset.shortUnit === "%" ? "%" : ` ${dataset.shortUnit}`}`;
+      const cards = [
+        makeCard("Read the measure", `${dataset.region}: ${dataset.metric}.`,
+          `${dataset.sourceNote} The line starts at ${formatValue(start.value)} in ${start.year}.`, start.year),
+        ...dataset.policy.map(event => makeCard(
+          event.year < start.year ? `Before the series · ${event.year}` : event.year > end.year ? `After the series · ${event.year}` : `Policy decision · ${event.year}`,
+          event.title,
+          event.detail,
+          event.year,
+          { source: event.source, url: event.url }
+        )),
+        makeCard("People in the system", dataset.publicRole.title, dataset.publicRole.detail, end.year,
+          { source: dataset.publicRole.source, url: dataset.publicRole.url }),
+        makeCard("Costs, trade-offs, and who bears them", dataset.tradeoff.title, dataset.tradeoff.detail, end.year,
+          { source: dataset.tradeoff.source, url: dataset.tradeoff.url }),
+        makeCard("What changed in the data?", multiple === null
+          ? `The share changed by ${formatValue(end.value - start.value)} from ${start.year} to ${end.year}.`
+          : `From ${start.year} to ${end.year}, the renewable share rose from ${formatValue(start.value)} to ${formatValue(end.value)}—${number(end.value - start.value)} percentage points, or ${number(multiple)}× the starting share.`,
+          `${cagr === null ? "A compound annual growth rate cannot be calculated for these values." : `The compound annual growth rate in the share was ${number(cagr)}%.`} ${biggest ? `The largest year-to-year ${biggest.change >= 0 ? "increase" : "decrease"} was ${number(Math.abs(biggest.change))} percentage points, from ${biggest.from.year} to ${biggest.to.year}.` : ""}`,
+          end.year),
+        makeCard("What the line cannot tell us", dataset.evidenceLimit, `The series ends at ${formatValue(end.value)} in ${end.year}. Read the linked policy sources before drawing a causal conclusion.`, end.year),
+        crossover
+          ? makeCard("A crossover", `${crossover.names[0]} and ${crossover.names[1]} crossed around ${crossover.year}.`,
+              "The crossing is estimated from years shared by both series.", Number(crossover.year))
+          : makeReflectionCard(dataset, end.year)
+      ];
+      return { data, cards };
+    }
+
+    function svgElement(tag, attributes = {}) {
+      const element = document.createElementNS(svgNS, tag);
+      for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+      return element;
+    }
+
+    function drawChart(dataset, revealYear) {
+      const all = dataset.series.flatMap(series => series.values.map(point => ({ ...point, series: series.name })))
+        .sort((a, b) => a.year - b.year);
+      const years = [...new Set(all.map(point => point.year))].sort((a, b) => a - b);
+      const minYear = years[0], maxYear = years[years.length - 1];
+      const minVal = Math.min(...all.map(point => point.value)), maxVal = Math.max(...all.map(point => point.value));
+      const spread = maxVal - minVal || Math.abs(maxVal) * .1 || 1;
+      const low = minVal - spread * .12, high = maxVal + spread * .12;
+      const box = { left: 62, right: 735, top: 54, bottom: 336 };
+      const x = year => box.left + (maxYear === minYear ? .5 : (year - minYear) / (maxYear - minYear)) * (box.right - box.left);
+      const y = value => box.bottom - (value - low) / (high - low) * (box.bottom - box.top);
+      const activeYear = Math.min(maxYear, Math.max(minYear, revealYear));
+      const description = svgElement("desc", { id: "chart-desc" });
+      const defs = svgElement("defs");
+      const gradient = svgElement("linearGradient", { id: "series-area", x1: 0, y1: 0, x2: 0, y2: 1 });
+      gradient.append(
+        svgElement("stop", { offset: "0%", "stop-color": "var(--accent)", "stop-opacity": ".32" }),
+        svgElement("stop", { offset: "100%", "stop-color": "var(--accent)", "stop-opacity": ".015" })
+      );
+      defs.append(gradient);
+      chart.replaceChildren(description, defs);
+
+      const colors = ["var(--accent)", "#d98344"];
+      let legendX = box.left;
+      dataset.series.forEach((series, index) => {
+        chart.append(svgElement("circle", { cx: legendX, cy: 20, r: 5, fill: colors[index % colors.length] }));
+        const label = svgElement("text", { x: legendX + 11, y: 24 });
+        label.textContent = series.name;
+        chart.append(label);
+        legendX += 22 + Math.max(70, series.name.length * 7);
+      });
+      if (dataset.policy?.length) {
+        chart.append(svgElement("path", {
+          d: `M ${legendX} 14 L ${legendX + 6} 20 L ${legendX} 26 L ${legendX - 6} 20 Z`,
+          fill: "var(--policy)"
+        }));
+        const policyLegend = svgElement("text", { x: legendX + 11, y: 24 });
+        policyLegend.textContent = "policy move";
+        chart.append(policyLegend);
+      }
+
+      for (let i = 0; i <= 4; i++) {
+        const value = low + (high - low) * i / 4;
+        const yy = y(value);
+        chart.append(svgElement("line", { x1: box.left, y1: yy, x2: box.right, y2: yy, stroke: "var(--grid)", "stroke-width": 1 }));
+        const tick = svgElement("text", { x: box.left - 10, y: yy + 4, "text-anchor": "end" });
+        tick.textContent = number(value, 1);
+        chart.append(tick);
+      }
+      const tickYears = [...new Set([minYear, ...years.filter((_, i) => i > 0 && i < years.length - 1 && i % Math.ceil(years.length / 5) === 0), maxYear])];
+      for (const year of tickYears) {
+        const tick = svgElement("text", { x: x(year), y: box.bottom + 30, "text-anchor": "middle" });
+        tick.textContent = year;
+        chart.append(tick);
+      }
+
+      (dataset.policy || []).filter(event => event.year >= minYear && event.year <= activeYear).forEach(event => {
+        const eventX = x(event.year);
+        chart.append(svgElement("line", {
+          x1: eventX, y1: box.top, x2: eventX, y2: box.bottom,
+          stroke: "var(--policy)", "stroke-opacity": ".38", "stroke-dasharray": "3 6"
+        }));
+        const marker = svgElement("path", {
+          d: `M ${eventX} ${box.bottom + 3} L ${eventX + 6} ${box.bottom + 9} L ${eventX} ${box.bottom + 15} L ${eventX - 6} ${box.bottom + 9} Z`,
+          fill: "var(--policy)"
+        });
+        const markerTitle = svgElement("title");
+        markerTitle.textContent = `${event.year}: ${event.title}`;
+        marker.append(markerTitle);
+        chart.append(marker);
+      });
+
+      dataset.series.forEach((series, seriesIndex) => {
+        const points = [...series.values].sort((a, b) => a.year - b.year);
+        const fullPath = points.map((point, index) => `${index ? "L" : "M"} ${x(point.year)} ${y(point.value)}`).join(" ");
+        chart.append(svgElement("path", {
+          d: fullPath, fill: "none", stroke: "var(--line)", "stroke-opacity": ".48", "stroke-width": 2, "stroke-dasharray": "4 7",
+          "stroke-linecap": "round", "stroke-linejoin": "round"
+        }));
+        const visible = points.filter(point => point.year <= activeYear);
+        if (!visible.length) visible.push(points[0]);
+        const lastVisible = visible[visible.length - 1];
+        const nextPoint = points.find(point => point.year > activeYear);
+        if (nextPoint && activeYear > lastVisible.year) {
+          const progress = (activeYear - lastVisible.year) / (nextPoint.year - lastVisible.year);
+          visible.push({
+            year: activeYear,
+            value: lastVisible.value + (nextPoint.value - lastVisible.value) * progress,
+            interpolated: true
+          });
+        }
+        const activePath = visible.map((point, index) => `${index ? "L" : "M"} ${x(point.year)} ${y(point.value)}`).join(" ");
+        if (seriesIndex === 0 && visible.length > 1) {
+          const first = visible[0], last = visible[visible.length - 1];
+          const areaPath = `M ${x(first.year)} ${box.bottom} L ${visible.map(point => `${x(point.year)} ${y(point.value)}`).join(" L ")} L ${x(last.year)} ${box.bottom} Z`;
+          chart.append(svgElement("path", { d: areaPath, fill: "url(#series-area)" }));
+        }
+        chart.append(svgElement("path", {
+          d: activePath, fill: "none", stroke: colors[seriesIndex % colors.length], "stroke-opacity": ".2", "stroke-width": 13,
+          "stroke-linecap": "round", "stroke-linejoin": "round"
+        }));
+        chart.append(svgElement("path", {
+          d: activePath, fill: "none", stroke: colors[seriesIndex % colors.length], "stroke-width": 4.5,
+          "stroke-linecap": "round", "stroke-linejoin": "round"
+        }));
+        visible.forEach(point => {
+          const isCurrent = point === visible[visible.length - 1];
+          if (isCurrent && seriesIndex === 0) {
+            chart.append(svgElement("line", {
+              x1: x(point.year), y1: box.top, x2: x(point.year), y2: box.bottom,
+              stroke: colors[seriesIndex], "stroke-opacity": ".38", "stroke-dasharray": "3 6"
+            }));
+            chart.append(svgElement("circle", {
+              class: "chart-pulse", cx: x(point.year), cy: y(point.value), r: 11,
+              fill: "none", stroke: colors[seriesIndex], "stroke-width": 2
+            }));
+          }
+          chart.append(svgElement("circle", {
+            cx: x(point.year), cy: y(point.value), r: isCurrent ? 7 : 3.5,
+            fill: colors[seriesIndex % colors.length], stroke: "var(--surface)", "stroke-width": 2
+          }));
+          if (isCurrent && seriesIndex === 0) {
+            const labelX = Math.min(Math.max(x(point.year) - 78, box.left), box.right - 156);
+            const labelY = Math.max(box.top + 4, y(point.value) - 40);
+            chart.append(svgElement("rect", {
+              x: labelX, y: labelY, width: 156, height: 27, rx: 13.5,
+              fill: "var(--surface)", stroke: colors[seriesIndex], "stroke-width": 1.2
+            }));
+            const valueLabel = svgElement("text", {
+              x: labelX + 78, y: labelY + 18, "text-anchor": "middle", class: "current-value"
+            });
+            const pointLabel = point.interpolated
+              ? `Between ${Math.floor(point.year)}–${Math.ceil(point.year)}`
+              : point.year;
+            valueLabel.textContent = `${pointLabel} · ${number(point.value)}${dataset.shortUnit === "%" ? "%" : ` ${dataset.shortUnit}`}`;
+            chart.append(valueLabel);
+          }
+        });
+      });
+      document.querySelector("#chart-now").textContent = revealYear > maxYear
+        ? `After data · ${maxYear}`
+        : `Journey · ${activeYear.toFixed(1).replace(/\.0$/, "")} / ${maxYear}`;
+      description.textContent = `${dataset.title}, from ${minYear} to ${maxYear}. The line follows the scroll position and interpolates visually between annual observations.${dataset.policy?.length ? " Gold markers show policy decisions within the data period." : ""}`;
+    }
+
+    function yearAtStoryFocus() {
+      const cards = [...story.querySelectorAll(".story-card")];
+      if (!cards.length || !activeDataset) return 0;
+      const focus = window.innerHeight * .55;
+      const anchors = cards.map(card => {
+        const rect = card.getBoundingClientRect();
+        return { y: rect.top + rect.height / 2, year: Number(card.dataset.year) };
+      });
+      if (focus <= anchors[0].y) return anchors[0].year;
+      for (let i = 1; i < anchors.length; i++) {
+        if (focus > anchors[i].y) continue;
+        const before = anchors[i - 1], after = anchors[i];
+        const span = after.y - before.y;
+        const fraction = span > 0 ? (focus - before.y) / span : 1;
+        return before.year + (after.year - before.year) * fraction;
+      }
+      return anchors[anchors.length - 1].year;
+    }
+
+    function updateJourney() {
+      if (activeDataset) drawChart(activeDataset, yearAtStoryFocus());
+    }
+
+    function scheduleJourneyUpdate() {
+      if (scrollFrame) return;
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = 0;
+        updateJourney();
+      });
+    }
+
+    function render(dataset) {
+      activeDataset = dataset;
+      document.querySelector("#chart-title").textContent = dataset.title;
+      document.querySelector("#chart-unit").textContent = dataset.unit;
+      document.querySelector("#source-name").textContent = dataset.source + (dataset.approximate ? " · approximate values" : "");
+      const link = document.querySelector("#source-link");
+      link.href = dataset.url || "#";
+      link.textContent = dataset.url || "No external link for user-uploaded data";
+      link.hidden = !dataset.url;
+      const contextLink = document.querySelector("#context-link");
+      contextLink.href = dataset.publicRole?.url || "#";
+      contextLink.textContent = dataset.publicRole?.source || "No external policy source for user-uploaded data";
+      contextLink.hidden = !dataset.publicRole?.url;
+      document.querySelector("#source-note").textContent = dataset.sourceNote
+        || "Uploaded values are not independently verified. The CSV does not specify context, source, units or geographic scope.";
+      const { data, cards } = buildStory(dataset);
+      story.replaceChildren(...cards);
+      if (observer) observer.disconnect();
+      observer = new IntersectionObserver(entries => {
+        const current = entries.filter(entry => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (current) story.querySelectorAll(".story-card")
+          .forEach(card => card.classList.toggle("is-active", card === current.target));
+      }, { threshold: [.35, .55, .75] });
+      cards.forEach(card => observer.observe(card));
+      drawChart(dataset, data.start.year);
+      requestAnimationFrame(updateJourney);
+    }
+
+    function parseCsv(text) {
+      const rows = text.trim().split(/\r?\n/).filter(Boolean).map(line => {
+        const cells = [];
+        let cell = "", quoted = false;
+        for (let i = 0; i < line.length; i++) {
+          const char = line[i];
+          if (char === '"' && line[i + 1] === '"' && quoted) { cell += '"'; i++; }
+          else if (char === '"') quoted = !quoted;
+          else if (char === "," && !quoted) { cells.push(cell.trim()); cell = ""; }
+          else cell += char;
+        }
+        cells.push(cell.trim());
+        return cells;
+      });
+      if (rows.length < 3) throw new Error("CSV needs a header and at least two data rows.");
+      const headers = rows[0].map(value => value.toLowerCase());
+      const yearIndex = headers.indexOf("year"), valueIndex = headers.indexOf("value");
+      if (yearIndex < 0 || valueIndex < 0) throw new Error("CSV must include columns named year and value.");
+      const values = rows.slice(1).map((row, index) => {
+        const year = Number(row[yearIndex]), value = Number(row[valueIndex]);
+        if (!Number.isFinite(year) || !Number.isFinite(value)) throw new Error(`Invalid year or value on CSV row ${index + 2}.`);
+        return { year, value };
+      }).sort((a, b) => a.year - b.year);
+      if (values.length < 2) throw new Error("CSV needs at least two valid data rows.");
+      if (new Set(values.map(point => point.year)).size !== values.length) throw new Error("Each year must be unique.");
+      return values;
+    }
+
+    function checkedSourceUrl(value, label) {
+      const input = value.trim();
+      if (!input) return "";
+      let url;
+      try {
+        url = new URL(input);
+      } catch {
+        throw new Error(`${label} must be a complete URL.`);
+      }
+      if (!["https:", "http:"].includes(url.protocol)) throw new Error(`${label} must use HTTP or HTTPS.`);
+      return url.href;
+    }
+
+    function parsePolicyTimeline(text) {
+      return text.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map((line, index) => {
+        const [yearText, title, detail, ...urlParts] = line.split("|").map(part => part.trim());
+        const year = Number(yearText);
+        const url = checkedSourceUrl(urlParts.join("|"), `Policy source on line ${index + 1}`);
+        if (!Number.isInteger(year) || !title || !detail || !url) {
+          throw new Error(`Policy line ${index + 1} needs: year | decision | what changed | source URL.`);
+        }
+        return { year, title, detail, source: "User-provided policy source", url };
+      }).sort((a, b) => a.year - b.year);
+    }
+
+    Object.entries(datasets).forEach(([key, dataset]) => {
+      const option = document.createElement("option");
+      option.value = key;
+      option.textContent = dataset.title;
+      select.append(option);
+    });
+    select.addEventListener("change", () => {
+      status.textContent = "";
+      status.classList.remove("error");
+      const dataset = select.value === "uploaded" ? uploadedDataset : datasets[select.value];
+      if (dataset) render(dataset);
+    });
+    document.querySelector("#csv-file").addEventListener("change", async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const values = parseCsv(await file.text());
+        const policy = parsePolicyTimeline(document.querySelector("#upload-policy").value);
+        const publicText = document.querySelector("#upload-public").value.trim();
+        const tradeoffText = document.querySelector("#upload-tradeoff").value.trim();
+        const publicUrl = checkedSourceUrl(document.querySelector("#upload-public-url").value, "Participation source");
+        const tradeoffUrl = checkedSourceUrl(document.querySelector("#upload-tradeoff-url").value, "Trade-off source");
+        const dataset = {
+          title: file.name.replace(/\.csv$/i, ""),
+          metric: document.querySelector("#upload-metric").value.trim() || "your selected measure",
+          region: document.querySelector("#upload-region").value.trim() || "User upload",
+          unit: "Uploaded values",
+          shortUnit: "value",
+          source: document.querySelector("#upload-source-name").value.trim() || `User-uploaded CSV: ${file.name}`,
+          url: checkedSourceUrl(document.querySelector("#upload-source-url").value, "Data source"),
+          sourceNote: "Uploaded values and story notes are user-provided, not independently verified. Use the linked sources; a timeline alongside a trend does not prove causation.",
+          policy,
+          publicRole: {
+            title: publicText ? "How people took part" : "The data does not describe public participation",
+            detail: publicText || "The app cannot infer who contributed, benefited or was affected from year and value columns alone.",
+            source: publicUrl ? "User-provided participation source" : "",
+            url: publicUrl
+          },
+          tradeoff: {
+            title: tradeoffText ? "Costs and trade-offs" : "Add evidence before drawing conclusions",
+            detail: tradeoffText || "The CSV does not document public costs, distributional effects or environmental impacts. These need independent sources.",
+            source: tradeoffUrl ? "User-provided trade-off source" : "",
+            url: tradeoffUrl
+          },
+          evidenceLimit: "A time series shows how values changed, but does not explain why. Add documented policy and impact sources before making a causal claim.",
+          decision: `For ${document.querySelector("#upload-region").value.trim() || "this place"}, which missing voices, costs or outcomes would you research before deciding what should happen next?`,
+          series: [{ name: "Uploaded series", unit: "", values }]
+        };
+        uploadedDataset = dataset;
+        let option = select.querySelector('option[value="uploaded"]');
+        if (!option) {
+          option = document.createElement("option");
+          option.value = "uploaded";
+          select.append(option);
+        }
+        option.textContent = `Uploaded: ${dataset.title}`;
+        select.value = "uploaded";
+        status.classList.remove("error");
+        status.textContent = `${values.length} observations loaded.`;
+        render(dataset);
+      } catch (error) {
+        status.classList.add("error");
+        status.textContent = error.message;
+      }
+      event.target.value = "";
+    });
+
+    document.querySelector("#theme-toggle").addEventListener("click", () => {
+      const current = document.documentElement.dataset.theme;
+      const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = current === "dark" || (current !== "light" && prefersDark) ? "light" : "dark";
+    });
+    window.addEventListener("scroll", scheduleJourneyUpdate, { passive: true });
+    window.addEventListener("resize", scheduleJourneyUpdate);
+    render(datasets[select.value = "india"]);
+  </script>
+</body>
+</html>

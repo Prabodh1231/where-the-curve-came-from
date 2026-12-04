@@ -1,29 +1,22 @@
 # Where the Curve Came From
 
-A self-contained prototype for exploring the decisions and people behind a public-data trend. It pairs a scroll-driven chart with sourced policy milestones, public participation, costs and trade-offs, and the limits of what a time series can show.
+## The prototype's purpose
 
-## Run it
+Public charts show what changed. They rarely show the journey behind the line: which decisions shaped it, how people took part, who benefited or carried costs, and what happened to communities and the environment.
 
-Clone the repository and open `index.html` in a modern browser. No build step, dependencies, API keys, or local server are required.
+This prototype explores a way to tell that fuller story. It connects a public time series to source-linked policy decisions, public participation, impacts and trade-offs, while making gaps in the evidence visible. The aim is to help people investigate how today's outcome came about—not to imply that a policy caused a change just because its date appears beside the trend.
 
-## Explore
+## The story experience
 
-- Compare renewable electricity generation shares for India, the United States, and the EU-27.
-- Scroll through each story to reveal the chart progressively. Between annual observations, the chart interpolates visually; interpolated values are not new observations.
-- Follow links to the data and policy sources, and switch between light and dark themes.
-- Upload a CSV to build a story from your own annual series.
+The reader follows the measure through time, encounters decisions and evidence along the way, considers who is affected and what the chart leaves out, then reflects on what should happen next. A user can also bring a CSV and add sources and context, so the story can start from another public measure.
 
-The built-in series use Our World in Data's electricity mix data, sourced from Ember:
+This is an experience prototype, not yet a complete public-data discovery platform. Its built-in renewable-electricity examples demonstrate the format; the context is curated, and context for uploaded data is supplied by the user. It does not automatically find policies, verify claims, measure social or environmental impacts, or prove causation. Those limits are part of what the prototype is meant to surface.
 
-- [India](https://ourworldindata.org/grapher/electricity-mix?tab=chart&time=2010..2024&country=IND&frequency=annual&metric=share_of_generation&source=renewables)
-- [United States](https://ourworldindata.org/grapher/electricity-mix?tab=chart&time=2010..2024&country=USA&frequency=annual&metric=share_of_generation&source=renewables)
-- [European Union (27 countries)](https://ourworldindata.org/grapher/electricity-mix?tab=chart&time=2010..2024&country=OWID_EU27&frequency=annual&metric=share_of_generation&source=renewables)
+## Try it
 
-The measure is renewable electricity generation as a share of electricity generation, including hydropower. It is not installed capacity. EU renewable-energy targets often use total energy consumption as their denominator, which differs from this chart's measure. Policy events provide context, not proof of cause; consult the linked sources and the caveats in each story.
+Open `index.html` in a modern browser. No build step, dependencies, API keys, or local server are required.
 
-## Upload a CSV
-
-The CSV must have `year` and `value` columns and at least two rows of data. Years must be unique, and both columns must contain numeric values. Additional columns are ignored.
+Upload a CSV with `year` and `value` columns and at least two observations:
 
 ```csv
 year,value
@@ -32,14 +25,24 @@ year,value
 2020,14.8
 ```
 
-In the optional story-context form, add links and notes for the public data source, participation, and trade-offs. Policy timeline entries use one entry per line:
+In the optional story-context form, add links and notes for the data source, public participation, and trade-offs. Policy timeline entries use one entry per line:
 
 ```text
 year | decision | what changed | source URL
 ```
 
-Uploaded data and context are user-provided and are not independently verified. A policy timeline beside a trend does not establish causation.
+Years must be unique and values numeric. Uploaded data and context are not independently verified. Policy events alongside a trend are context, not proof of cause.
 
-## Add a built-in dataset
+## Example data
 
-Edit the inline JSON in the `<script id="dataset-data">` block in `index.html`. Add a dataset entry with its title, metric, unit, source name and URL, caveats, policy events, participation and trade-off context, evidence limits, and decision prompt. Add observations under `series`, each as `{ "year": 2020, "value": 12.4 }`, and use a unique key and unique years. The app computes the trend insights from the observations; keep policy and impact claims linked to their sources.
+The built-in examples compare renewable electricity generation shares for India, the United States, and the EU-27. They use Our World in Data's electricity mix data, sourced from Ember:
+
+- [India](https://ourworldindata.org/grapher/electricity-mix?tab=chart&time=2010..2024&country=IND&frequency=annual&metric=share_of_generation&source=renewables)
+- [United States](https://ourworldindata.org/grapher/electricity-mix?tab=chart&time=2010..2024&country=USA&frequency=annual&metric=share_of_generation&source=renewables)
+- [European Union (27 countries)](https://ourworldindata.org/grapher/electricity-mix?tab=chart&time=2010..2024&country=OWID_EU27&frequency=annual&metric=share_of_generation&source=renewables)
+
+The measure includes hydropower and is not installed capacity. EU renewable-energy targets often use total energy consumption as their denominator, which differs from this chart's measure. The chart interpolates visually between annual observations; interpolated values are not new observations.
+
+## Extend the prototype
+
+To add a built-in dataset, edit the inline JSON in the `<script id="dataset-data">` block in `index.html`. Provide a unique key, descriptive metric and units, source name and URL, caveats, sourced policy and people/impact context, evidence limits, and a decision prompt. Put observations in `series` as `{ "year": 2020, "value": 12.4 }` and keep years unique. The app computes the trend insights from the observations; story claims and context should remain tied to evidence.
